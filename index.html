@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FBTI - Football Binary Type Indicator</title>
+  <style>
+    :root {
+      --bg: #F4F9F4;
+      --panel: #FFFFFF;
+      --primary: #2E7D32;
+      --primary-dark: #1B5E20;
+      --text-primary: #1B2E1B;
+      --text-muted: #667A66;
+      --border: #E0EEE0;
+      --shadow: 0 8px 30px rgba(0, 0, 0, 0.04);
+      --radius: 20px;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--text-primary);
+      min-height: 100vh;
+      line-height: 1.6;
+    }
+
+    .shell {
+      max-width: 600px;
+      margin: 0 auto;
+      padding: 40px 20px;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 32px;
+    }
+
+    .hero {
+      text-align: center;
+    }
+
+    h1 {
+      font-size: 42px;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: -0.02em;
+      margin-bottom: 16px;
+      color: var(--primary);
+    }
+
+    .sub {
+      color: var(--text-muted);
+      font-size: 16px;
+      margin-bottom: 32px;
+    }
+
+    button {
+      border: 0;
+      cursor: pointer;
+      transition: all .2s ease;
+      font: inherit;
+      text-transform: uppercase;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      width: 100%;
+    }
+
+    button:hover { transform: translateY(-2px); }
+    button:disabled { opacity: 0.3; cursor: not-allowed; transform: none; }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      padding: 18px;
+      border-radius: 12px;
+      font-size: 16px;
+      box-shadow: 0 4px 12px rgba(46, 125, 50, 0.2);
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-dark);
+    }
+
+    .btn-secondary {
+      background: transparent;
+      color: var(--text-primary);
+      padding: 18px;
+      border-radius: 12px;
+      border: 2px solid var(--border);
+      font-size: 14px;
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--primary);
+      background: #F8FBF8;
+    }
+
+    .screen { display: none; }
+    .screen.active { display: block; }
+
+    .topbar {
+      margin-bottom: 24px;
+    }
+
+    .progress {
+      height: 10px;
+      background: #EDF5ED;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 8px;
+    }
+
+    .progress > span {
+      display: block;
+      width: 0;
+      height: 100%;
+      background: linear-gradient(90deg, #66BB6A, var(--primary));
+      transition: width .3s ease;
+    }
+
+    .progress-text {
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 700;
+      text-align: right;
+    }
+
+    .question-title {
+      font-size: 22px;
+      font-weight: 800;
+      margin-bottom: 40px;
+      line-height: 1.5;
+    }
+
+    .question {
+      margin-bottom: 64px;
+    }
+
+    .options {
+      display: grid;
+      gap: 20px;
+    }
+
+    .option {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      padding: 24px;
+      border-radius: 20px;
+      border: 1px solid var(--border);
+      background: #FFF;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .option:hover {
+      border-color: var(--primary);
+      background: #F8FBF8;
+    }
+
+    .option input { display: none; }
+
+    .option.selected {
+      border-color: var(--primary);
+      background: #F1F8F1;
+      box-shadow: 0 4px 12px rgba(46, 125, 50, 0.05);
+    }
+
+    .option-code {
+      width: 24px;
+      height: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      border: 2px solid var(--border);
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--text-muted);
+    }
+
+    .option.selected .option-code {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #FFF;
+    }
+
+    /* Result UI (Polaroid Style) */
+    .polaroid-frame {
+      background: #FFF;
+      padding: 16px 16px 32px 16px;
+      border-radius: 4px;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+      margin-bottom: 32px;
+      border: 1px solid #EEE;
+    }
+
+    .polaroid-frame img {
+      width: 100%;
+      height: auto;
+      display: block;
+      margin-bottom: 24px;
+      border: 1px solid #F0F0F0;
+    }
+
+    .polaroid-caption {
+      text-align: center;
+    }
+
+    .polaroid-code {
+      font-size: 32px;
+      font-weight: 900;
+      color: var(--primary);
+      margin-bottom: 4px;
+      letter-spacing: 4px;
+    }
+
+    .polaroid-title {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .result-desc {
+      font-size: 16px;
+      color: var(--text-muted);
+      line-height: 1.8;
+      text-align: center;
+      margin-bottom: 40px;
+      padding: 0 10px;
+    }
+
+    .footer {
+      margin-top: 40px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    @media (max-width: 600px) {
+      .shell { padding: 20px 15px; }
+      h1 { font-size: 32px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <!-- Intro Screen -->
+    <section id="intro" class="screen active">
+      <div class="hero card">
+        <h1>FBTI Test</h1>
+        <p class="sub">Football Binary Type Indicator. Discover your true football identity through 12 meme-driven questions.</p>
+        <button id="startBtn" class="btn-primary">Start Kick-off</button>
+        <div class="footer">Inspired by football culture & memes.</div>
+      </div>
+    </section>
+
+    <!-- Test Screen -->
+    <section id="test" class="screen">
+      <div class="card">
+        <div class="topbar">
+          <div class="progress"><span id="progressBar"></span></div>
+          <div class="progress-text" id="progressText">0 / 12</div>
+        </div>
+
+        <div id="questionList"></div>
+
+        <div style="display:flex; flex-direction: column; gap: 16px; margin-top: 48px;">
+          <button id="submitBtn" class="btn-primary" disabled>Final Whistle</button>
+          <button id="backIntroBtn" class="btn-secondary">Back to Tunnel</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Result Screen -->
+    <section id="result" class="screen">
+      <div class="polaroid-frame">
+        <img id="result-image" src="" alt="Football Personality Result" />
+        <div class="polaroid-caption">
+          <div id="result-code" class="polaroid-code"></div>
+          <div id="result-title" class="polaroid-title"></div>
+        </div>
+      </div>
+
+      <div id="result-desc" class="result-desc"></div>
+
+      <div style="display:flex; flex-direction: column; gap: 12px;">
+        <button id="restartBtn" class="btn-primary">New Season</button>
+        <button id="toTopBtn" class="btn-secondary">Back to Home</button>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const questions = [
+      // Dimension 1: P (Passion) vs A (Analytics)
+      { id: 'q1', dim: 'D1', text: 'xG (Expected Goals) is...', options: [{ label: "A nerd's invention to ruin football.", value: 'P' }, { label: "The only way to judge a game.", value: 'A' }] },
+      { id: 'q2', dim: 'D1', text: 'When your team loses, the first thing you look at is...', options: [{ label: "Which player didn't show enough 'pashun'.", value: 'P' }, { label: "The heatmaps and passing accuracy.", value: 'A' }] },
+      { id: 'q3', dim: 'D1', text: 'Your ideal manager is...', options: [{ label: "A guy who screams for 90 minutes and punches the badge.", value: 'P' }, { label: "A math genius who optimizes every set piece.", value: 'A' }] },
+      // Dimension 2: J (Instinct) vs T (Tactical)
+      { id: 'q4', dim: 'D2', text: 'A 40-yard screamer vs a well-worked 20-pass team goal...', options: [{ label: "The screamer. Pure individual magic.", value: 'J' }, { label: "The team goal. Perfection of the system.", value: 'T' }] },
+      { id: 'q5', dim: 'D2', text: 'The most important player on the pitch is...', options: [{ label: "The flair winger who takes people on.", value: 'J' }, { label: "The holding mid who maintains the shape.", value: 'T' }] },
+      { id: 'q6', dim: 'D2', text: 'Tactical instructions are...', options: [{ label: "Just suggestions; let the players express themselves.", value: 'J' }, { label: "Mandatory; if you're 2 inches out of position, you're benched.", value: 'T' }] },
+      // Dimension 3: W (Workhorse) vs F (Finisher)
+      { id: 'q7', dim: 'D3', text: 'Which striker do you pick?', options: [{ label: "The one who scores 5 but presses like a dog for 90 mins.", value: 'W' }, { label: "The one who scores 20 goals but doesn't run at all.", value: 'F' }] },
+      { id: 'q8', dim: 'D3', text: 'The best defensive play is...', options: [{ label: "A last-ditch slide tackle that gets the crowd roaring.", value: 'W' }, { label: "A clinical counter-attack to kill the game.", value: 'F' }] },
+      { id: 'q9', dim: 'D3', text: 'Your favorite type of midfielder is...', options: [{ label: "The 'Box-to-box' who covers every blade of grass.", value: 'W' }, { label: "The 'Late arrival' who pops up with a goal.", value: 'F' }] },
+      // Dimension 4: L (Loyalist) vs G (Glory Hunter)
+      { id: 'q10', dim: 'D4', text: 'Your club is relegated to the 2nd division...', options: [{ label: "I buy a season ticket to support the rebuild.", value: 'L' }, { label: "It's time to follow Mbappe's new club.", value: 'G' }] },
+      { id: 'q11', dim: 'D4', text: 'A world-class player leaves your club for a rival...', options: [{ label: "Snake! I'm burning his shirt.", value: 'L' }, { label: "Fair play to him, he wants to win trophies.", value: 'G' }] },
+      { id: 'q12', dim: 'D4', text: 'Why do you support your team?', options: [{ label: "It's in my blood, through thick and thin.", value: 'L' }, { label: "Because they play the best football and win things.", value: 'G' }] }
+    ];
+
+    const TYPE_LIBRARY = {
+      "PJWL": { title: 'The "Streets Won\'t Forget" Martyr', desc: 'You hate modern "pressing triggers" and defend academy graduates because they "show pashun."' },
+      "PJWG": { title: 'The "TikTok Highlight" Junkie', desc: 'You only watch 15-second clips of nutmegs and think a player is world-class because of a rainbow flick.' },
+      "PJFL": { title: 'The "Old School" Romantic', desc: 'You still talk about "proper" number 10s and believe the game died when black boots became rare.' },
+      "PJFG": { title: 'The "PR Merchant" Fanboy', desc: 'You don\'t support a club; you support a player. If he moves to Saudi, you become a die-hard Al-Nassr fan.' },
+      "PTWL": { title: 'The "Rainy Night in Stoke" Brexit Geezer', desc: '4-4-2 is the pinnacle of evolution. You cheer for slide tackles more than goals.' },
+      "PTWG": { title: 'The "Heavy Metal" Gegenpresser', desc: 'You demand 12km per game from every player. If they aren\'t sprinting, they aren\'t playing.' },
+      "PTFL": { title: 'The "Target Man" Traditionalist', desc: 'You think a striker\'s main job is to "put himself about" and "be a nuisance" in the box.' },
+      "PTFG": { title: 'The "Black Magic" Merchant', desc: 'You rely on "Champions League DNA" and 90th-minute headers to win arguments.' },
+      "AJWL": { title: 'The Football Manager Scout', desc: 'You are emotionally attached to a 17-year-old South American wonderkid because his stats are green.' },
+      "AJWG": { title: 'The "Wonderkid" Hoarder', desc: 'You know more about the Serbian U-19 league than your own family. You buy low, sell high, and repeat.' },
+      "AJFL": { title: 'The "Joga Bonito" Purist', desc: 'You’d rather see a beautiful 0-0 draw with 50 step-overs than a boring 1-0 win from a set piece.' },
+      "AJFG": { title: 'The "Gazzetta" Hipster', desc: 'You support an obscure Italian club because of their "aesthetic" kit and a deep-lying playmaker you found on YouTube.' },
+      "ATWL": { title: 'The Tifo Football Overthinker', desc: 'You watch 40-minute video essays on inverted fullbacks while your team loses 3-0.' },
+      "ATWG": { title: 'The "Bald Fraud" Disciple', desc: 'A Pep Guardiola purist. You fetishize 80% possession and positional play.' },
+      "ATFL": { title: 'The "Expected" Opportunist', desc: 'You celebrate goals only after checking the xG. If it was a "lucky" goal, you don\'t count it in your head.' },
+      "ATFG": { title: 'The SofaScore "Ball Knowledge" Fraud', desc: 'You never watch 90 mins, you just drop FotMob ratings in the group chat.' }
+    };
+
+    const app = {
+      answers: {},
+      screens: {
+        intro: document.getElementById('intro'),
+        test: document.getElementById('test'),
+        result: document.getElementById('result')
+      }
+    };
+
+    function showScreen(name) {
+      Object.entries(app.screens).forEach(([key, el]) => {
+        el.classList.toggle('active', key === name);
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderQuestions() {
+      const container = document.getElementById('questionList');
+      container.innerHTML = '';
+      questions.forEach((q, index) => {
+        const div = document.createElement('div');
+        div.className = 'question';
+        div.innerHTML = `
+          <div class="question-title">${index + 1}. ${q.text}</div>
+          <div class="options">
+            ${q.options.map((opt, i) => `
+              <label class="option ${app.answers[q.id] === opt.value ? 'selected' : ''}">
+                <input type="radio" name="${q.id}" value="${opt.value}" ${app.answers[q.id] === opt.value ? 'checked' : ''}>
+                <div class="option-code">${String.fromCharCode(65 + i)}</div>
+                <div>${opt.label}</div>
+              </label>
+            `).join('')}
+          </div>
+        `;
+        container.appendChild(div);
+      });
+
+      container.querySelectorAll('input').forEach(input => {
+        input.addEventListener('change', (e) => {
+          app.answers[e.target.name] = e.target.value;
+          renderQuestions();
+          updateProgress();
+        });
+      });
+    }
+
+    function updateProgress() {
+      const total = questions.length;
+      const done = Object.keys(app.answers).length;
+      const percent = (done / total) * 100;
+      document.getElementById('progressBar').style.width = `${percent}%`;
+      document.getElementById('progressText').textContent = `${done} / ${total}`;
+      document.getElementById('submitBtn').disabled = done < total;
+    }
+
+    function showResult() {
+      const counts = { D1: { P: 0, A: 0 }, D2: { J: 0, T: 0 }, D3: { W: 0, F: 0 }, D4: { L: 0, G: 0 } };
+      questions.forEach(q => {
+        const ans = app.answers[q.id];
+        if (ans) counts[q.dim][ans]++;
+      });
+
+      const code = [
+        counts.D1.P >= counts.D1.A ? 'P' : 'A',
+        counts.D2.J >= counts.D2.T ? 'J' : 'T',
+        counts.D3.W >= counts.D3.F ? 'W' : 'F',
+        counts.D4.L >= counts.D4.G ? 'L' : 'G'
+      ].join('');
+
+      const result = TYPE_LIBRARY[code];
+      const lowercaseCode = code.toLowerCase();
+      
+      document.getElementById('result-code').textContent = code;
+      document.getElementById('result-title').textContent = result.title;
+      document.getElementById('result-desc').textContent = result.desc;
+      
+      // Use strictly relative path (no leading slash or absolute paths)
+      const imagePath = `images/fbti-${lowercaseCode}.gif`;
+      document.getElementById('result-image').src = imagePath;
+      
+      showScreen('result');
+    }
+
+    document.getElementById('startBtn').addEventListener('click', () => {
+      app.answers = {};
+      renderQuestions();
+      updateProgress();
+      showScreen('test');
+    });
+
+    document.getElementById('backIntroBtn').addEventListener('click', () => showScreen('intro'));
+    document.getElementById('submitBtn').addEventListener('click', showResult);
+    document.getElementById('restartBtn').addEventListener('click', () => {
+      app.answers = {};
+      renderQuestions();
+      updateProgress();
+      showScreen('test');
+    });
+    document.getElementById('toTopBtn').addEventListener('click', () => showScreen('intro'));
+  </script>
+</body>
+</html>
