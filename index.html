@@ -143,12 +143,109 @@
       margin-bottom: 40px;
       position: relative;
       transition: all 0.5s ease;
+      overflow: hidden;
+    }
+
+    .polaroid-frame::after {
+      content: "AUTHENTIC FOOTBALL PERSONALITY";
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) rotate(-30deg);
+      font-family: 'Inter', sans-serif;
+      font-weight: 900;
+      font-size: 24px;
+      color: rgba(0, 0, 0, 0.1);
+      border: 4px solid rgba(0, 0, 0, 0.1);
+      padding: 10px 20px;
+      pointer-events: none;
+      white-space: nowrap;
+      text-transform: uppercase;
+      letter-spacing: 2px;
     }
 
     .polaroid-frame img {
       width: 100%;
       height: auto;
       border: 1px solid #eee;
+    }
+
+    .dna-header {
+      text-align: center;
+      color: #fff;
+      margin-bottom: 30px;
+    }
+
+    .dna-code-display {
+      font-size: 32px;
+      font-weight: 900;
+      letter-spacing: 4px;
+      color: var(--referee-yellow);
+      text-shadow: 0 4px 10px rgba(0,0,0,0.3);
+    }
+
+    .expert-report-title {
+      font-size: 14px;
+      font-weight: 700;
+      opacity: 0.8;
+      margin-bottom: 5px;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      color: #fff;
+    }
+
+    .analysis-container {
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(10px);
+      border-radius: 20px;
+      padding: 30px;
+      margin-bottom: 40px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .dimension-row {
+      margin-bottom: 20px;
+    }
+
+    .dimension-row:last-child {
+      margin-bottom: 0;
+    }
+
+    .dim-labels {
+      display: flex;
+      justify-content: space-between;
+      color: #fff;
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .dim-bar-bg {
+      height: 12px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 6px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .dim-bar-fill {
+      height: 100%;
+      background: var(--referee-yellow);
+      width: 50%;
+      transition: width 1s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      box-shadow: 0 0 15px rgba(255, 215, 0, 0.3);
+    }
+
+    .dim-marker {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: rgba(255, 255, 255, 0.3);
+      left: 50%;
+      transform: translateX(-50%);
     }
 
     .polaroid-title {
@@ -293,6 +390,23 @@
       font-weight: 600;
     }
 
+    .completion-hint {
+      color: #ff453a;
+      font-size: 14px;
+      font-weight: 800;
+      text-align: center;
+      margin-bottom: 8px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      display: none;
+      animation: fadeIn 0.3s ease-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
     .result-desc {
       font-family: 'Caveat', cursive;
       font-size: 32px;
@@ -318,6 +432,16 @@
       opacity: 0.2;
       font-family: serif;
       color: #fff;
+    }
+
+    .expert-scouting-report-tag {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--referee-yellow);
+      text-align: center;
+      margin-bottom: 10px;
+      text-transform: uppercase;
+      letter-spacing: 2px;
     }
 
     @media (max-width: 600px) {
@@ -355,7 +479,8 @@
         <div id="questionList"></div>
 
         <div style="display:flex; flex-direction: column; gap: 16px; margin-top: 48px;">
-          <button id="submitBtn" class="btn-primary" disabled>Final Whistle</button>
+          <div id="completionHint" class="completion-hint">Please complete all 12 questions first! ⚽️</div>
+          <button id="submitBtn" class="btn-primary">Final Whistle</button>
           <button id="backIntroBtn" class="btn-secondary">Back to Tunnel</button>
         </div>
       </div>
@@ -363,11 +488,36 @@
 
     <!-- Result Screen -->
     <section id="result" class="screen">
+      <div class="dna-header">
+        <div class="expert-report-title">Expert Scouting Report Generated</div>
+        <div class="dna-code-display" id="result-dna-code">DNA: XXXX</div>
+      </div>
+
       <div class="polaroid-frame" id="polaroid-container">
         <img id="result-image" src="" alt="Football Personality Result" />
         <div class="polaroid-title" id="result-title"></div>
       </div>
 
+      <div class="analysis-container">
+        <div class="dimension-row">
+          <div class="dim-labels"><span>Partisan (P)</span><span>Agnostic (A)</span></div>
+          <div class="dim-bar-bg"><div class="dim-marker"></div><div id="bar-pa" class="dim-bar-fill"></div></div>
+        </div>
+        <div class="dimension-row">
+          <div class="dim-labels"><span>Logic (L)</span><span>Technical (T)</span></div>
+          <div class="dim-bar-bg"><div class="dim-marker"></div><div id="bar-lt" class="dim-bar-fill"></div></div>
+        </div>
+        <div class="dimension-row">
+          <div class="dim-labels"><span>Cynical (C)</span><span>Victorious (V)</span></div>
+          <div class="dim-bar-bg"><div class="dim-marker"></div><div id="bar-cv" class="dim-bar-fill"></div></div>
+        </div>
+        <div class="dimension-row">
+          <div class="dim-labels"><span>Gamble (G)</span><span>Stable (S)</span></div>
+          <div class="dim-bar-bg"><div class="dim-marker"></div><div id="bar-gs" class="dim-bar-fill"></div></div>
+        </div>
+      </div>
+
+      <div class="expert-scouting-report-tag">Expert Scouting Report</div>
       <div id="result-desc" class="result-desc"></div>
 
       <div style="display:flex; flex-direction: column; gap: 16px;">
@@ -381,117 +531,166 @@
     const questions = [
       {
         id: 'q1',
+        dim: 'PA',
         text: 'Your team is 2-0 up at the 80th minute. Thoughts?',
         options: [
-          { label: "We’ve got this! Time to celebrate!", scores: { Bottlers: 1, BrokenGiants: 1 } },
-          { label: "I’m still sweating. I know exactly how this ends.", scores: { Farmers: 1, Exiles: 1 } }
+          { label: "We’ve got this! Time to celebrate!", val: 'P' },
+          { label: "I’m still sweating. I know exactly how this ends.", val: 'A' }
         ]
       },
       {
         id: 'q2',
+        dim: 'CV',
         text: 'Your team just lost 4-0 to a relegation-zone side. Your reaction?',
         options: [
-          { label: "The manager is a tactical genius, we just need to 'Trust the Process'.", scores: { BrokenGiants: 1, FMNerds: 1 } },
-          { label: "I’m not even mad anymore. I’m just looking forward to the memes.", scores: { Spinners: 1, WageThieves: 1 } }
+          { label: "The manager is a tactical genius, we just need to 'Trust the Process'.", val: 'V' },
+          { label: "I’m not even mad anymore. I’m just looking forward to the memes.", val: 'C' }
         ]
       },
       {
         id: 'q3',
+        dim: 'LT',
         text: 'What’s the most satisfying scoreline in football?',
         options: [
-          { label: "A chaotic 4-3 with zero defending.", scores: { Spinners: 1, Bottlers: 1 } },
-          { label: "A disgusting 1-0 win with 10 players behind the ball.", scores: { Terrorists: 1, Farmers: 1 } }
+          { label: "A chaotic 4-3 with zero defending.", val: 'T' },
+          { label: "A disgusting 1-0 win with 10 players behind the ball.", val: 'L' }
         ]
       },
       {
         id: 'q4',
+        dim: 'LT',
         text: 'An 80-million-euro winger has 0 goals and 0 assists this season. Why?',
         options: [
-          { label: "He’s a 'technical artist' who adds rhythm to the game.", scores: { Spinners: 1, BrokenGiants: 1 } },
-          { label: "He’s a professional thief successfully robbing the club’s HR department.", scores: { WageThieves: 1, Terrorists: 1 } }
+          { label: "He’s a 'technical artist' who adds rhythm to the game.", val: 'T' },
+          { label: "He’s a professional thief successfully robbing the club’s HR department.", val: 'L' }
         ]
       },
       {
         id: 'q5',
+        dim: 'PA',
         text: 'A star player leaves your club for a massive salary in a "League of Farmers". You think:',
         options: [
-          { label: "Traitor! He has no ambition!", scores: { Exiles: 1, Bottlers: 1 } },
-          { label: "Secure the bag, king! I’d do the same for half that money.", scores: { WageThieves: 1, Farmers: 1 } }
+          { label: "Traitor! He has no ambition!", val: 'P' },
+          { label: "Secure the bag, king! I’d do the same for half that money.", val: 'A' }
         ]
       },
       {
         id: 'q6',
+        dim: 'GS',
         text: 'Your striker misses a sitter but has a "7.8" rating on SofaScore. You say:',
         options: [
-          { label: "He was useless. Watch the game with your eyes, not an app!", scores: { Terrorists: 1, Exiles: 1 } },
-          { label: "His 'underlying numbers' are elite. He’s just unlucky.", scores: { FMNerds: 1, Spinners: 1 } }
+          { label: "He was useless. Watch the game with your eyes, not an app!", val: 'G' },
+          { label: "His 'underlying numbers' are elite. He’s just unlucky.", val: 'S' }
         ]
       },
       {
         id: 'q7',
+        dim: 'CV',
         text: 'What is "Terrorist Football" to you?',
         options: [
-          { label: "A crime against the sport that should be banned.", scores: { Spinners: 1, Bottlers: 1 } },
-          { label: "A misunderstood masterpiece. Winning is the only beauty.", scores: { Terrorists: 1, BrokenGiants: 1 } }
+          { label: "A crime against the sport that should be banned.", val: 'C' },
+          { label: "A misunderstood masterpiece. Winning is the only beauty.", val: 'V' }
         ]
       },
       {
         id: 'q8',
+        dim: 'GS',
         text: 'You see a 17-year-old talent in the Bulgarian 2nd division. What do you do?',
         options: [
-          { label: "Who cares? Can he do it on a rainy night in Stoke?", scores: { Exiles: 1, Terrorists: 1 } },
-          { label: "Add him to my FM shortlist and tweet that he's the 'Next Messi'.", scores: { FMNerds: 1, Farmers: 1 } }
+          { label: "Who cares? Can he do it on a rainy night in Stoke?", val: 'G' },
+          { label: "Add him to my FM shortlist and tweet that he's the 'Next Messi'.", val: 'S' }
         ]
       },
       {
         id: 'q9',
+        dim: 'CV',
         text: 'Your manager makes a triple defensive sub while chasing a goal. You think:',
         options: [
-          { label: "He’s a bald fraud who has lost his mind.", scores: { BrokenGiants: 1, Bottlers: 1 } },
-          { label: "He's cooking. Something beyond our mortal understanding is happening.", scores: { Terrorists: 1, FMNerds: 1 } }
+          { label: "He’s a bald fraud who has lost his mind.", val: 'C' },
+          { label: "He's cooking. Something beyond our mortal understanding is happening.", val: 'V' }
         ]
       },
       {
         id: 'q10',
+        dim: 'PA',
         text: 'Your team didn\'t qualify for the World Cup. How do you spend your summer?',
         options: [
-          { label: "Watching old highlights from 2006 and crying.", scores: { Exiles: 1, BrokenGiants: 1 } },
-          { label: "Picking a new 'temporary' team to support (probably Brazil or France).", scores: { WageThieves: 1, Exiles: 1 } }
+          { label: "Watching old highlights from 2006 and crying.", val: 'P' },
+          { label: "Picking a new 'temporary' team to support (probably Brazil or France).", val: 'A' }
         ]
       },
       {
         id: 'q11',
+        dim: 'LT',
         text: 'A player does 360-degree spins for no reason and then loses the ball. Your take?',
         options: [
-          { label: "GET HIM OFF THE PITCH!", scores: { Terrorists: 1, Exiles: 1 } },
-          { label: "That’s cinema. This is why I pay for the ticket.", scores: { Spinners: 1, WageThieves: 1 } }
+          { label: "GET HIM OFF THE PITCH!", val: 'L' },
+          { label: "That’s cinema. This is why I pay for the ticket.", val: 'T' }
         ]
       },
       {
         id: 'q12',
+        dim: 'GS',
         text: 'The club’s Net Spend is positive, but the trophy cabinet is empty. Are you happy?',
         options: [
-          { label: "No, I want trophies, not a healthy balance sheet!", scores: { Bottlers: 1, BrokenGiants: 1 } },
-          { label: "Yes! We are winning the 'Financial Fair Play' Trophy!", scores: { FMNerds: 1, WageThieves: 1 } }
+          { label: "No, I want trophies, not a healthy balance sheet!", val: 'G' },
+          { label: "Yes! We are winning the 'Financial Fair Play' Trophy!", val: 'S' }
         ]
       }
     ];
 
     const TYPE_LIBRARY = {
-      "Bottlers": { title: "The Perpetual Bottler", desc: "You are allergic to hope and a world-class athlete at tripping over yourself at the finish line." },
-      "Exiles": { title: "The International Exile", desc: "Your team skipped the World Cup to give others a chance. Now you just check your family tree for a new country to support." },
-      "WageThieves": { title: "The Payroll Predator", desc: "You view the HR department as your personal ATM. Your most productive day is payday.", assetPrefix: "wagesthieve" },
-      "Terrorists": { title: "The Tactical Terrorist", desc: "Public enemy of aesthetics. If you could win by drawing 0-0 and never crossing the halfway line, you would." },
-      "Farmers": { title: "The Farming Industry Titan", desc: "A local bully who gets destroyed outside your neighborhood. Your league trophies have less value than a coupon." },
-      "FMNerds": { title: "The Spreadsheet Manager", desc: "You don't watch with your eyes; you watch with Excel. In theory, your team has won 10 Champions Leagues." },
-      "Spinners": { title: "The Aura Merchant", desc: "Your xG is zero, but your 'Aura' is off the charts. You do more spins than a washing machine.", assetPrefix: "spinner" },
-      "BrokenGiants": { title: "The Banter Era Legend", desc: "Living off YouTube highlights from 10 years ago. Your only trophy is winning the post-match press conference." }
+      // DNA Combinations mapping to Archetypes (P/A, L/T, C/V, G/S)
+      "PLCG": { title: "The Bitter Traditionalist", desc: "You value loyalty above all, results above beauty, and you're pretty sure the game died in 1994." },
+      "PLCS": { title: "The Result-Oriented Believer", desc: "Loyal to the core, you don't care how you win as long as the 3 points are in the bag." },
+      "PLVG": { title: "The Modern Purist", desc: "You believe in a system that wins with style and grace." },
+      "PLVS": { title: "The Technical Analyst", desc: "You analyze every touch and value the technical stability of the team." },
+      "PTCG": { title: "The Aesthetic Cynic", desc: "You want beautiful football but you're convinced your team is incapable of it." },
+      "PTCS": { title: "The Joga Bonito Believer", desc: "Winning is nothing without flair. You believe in the beauty of the game." },
+      "PTVG": { title: "The Flair Merchant", desc: "You only care about step-overs and rabonas. Winning is secondary to looking good on TikTok." },
+      "PTVS": { title: "The High-Line Dreamer", desc: "You want total football and technical perfection, even if it means losing 5-4." },
+      "ALCG": { title: "The Neutral Critic", desc: "You watch for the drama and love pointing out when a 'big club' fails." },
+      "ALCS": { title: "The Practical Observer", desc: "You appreciate efficiency and results, no matter who is playing." },
+      "ALVG": { title: "The Calculated Partisan", desc: "You're a loyal fan who values stability but is willing to take a risk for a trophy." },
+      "ALVS": { title: "The Resilient Believer", desc: "Through thick and thin, you believe in the system and the power of victory." },
+      "ATCG": { title: "The Tactical Hipster", desc: "You care about inverted fullbacks more than goals. A neutral with an attitude." },
+      "ATCS": { title: "The Statistical Scout", desc: "You look for consistency and reliability in every team you watch through data." },
+      "ATVG": { title: "The Pure Enthusiast", desc: "You just love the game for its beauty and celebrate every goal like a neutral." },
+      "ATVS": { title: "The Aesthetic Tourist", desc: "You travel to see the best players and the most beautiful stadiums." }
+    };
+
+    const PERSONALITY_MAP = {
+      // Terrorists (PLC-)
+      "PLCG": "./memes/terrorists_2.jpg",
+      "PLCS": "./memes/terrorists_1.jpg",
+      // Broken Giants (PLV-)
+      "PLVG": "./memes/brokengiants_1.jpg",
+      "PLVS": "./memes/brokengiants_2.jpg",
+      // Bottlers (PTC-)
+      "PTCG": "./memes/bottlers_2.jpg",
+      "PTCS": "./memes/bottlers_1.jpg",
+      // Spinners (PTV-)
+      "PTVG": "./memes/spinner_1.jpg",
+      "PTVS": "./memes/spinner_2.jpg",
+      // Farmers (ALC-)
+      "ALCG": "./memes/farmers_2.jpg",
+      "ALCS": "./memes/farmers_1.jpg",
+      // FMNerds (ALV-)
+      "ALVG": "./memes/fmnerds_2.jpg",
+      "ALVS": "./memes/fmnerds_1.jpg",
+      // Exiles (ATC-)
+      "ATCG": "./memes/exiles_1.jpg",
+      "ATCS": "./memes/exiles_2.jpg",
+      // Enthusiasts (ATV-)
+      "ATVG": "./memes/spinner_1.jpg",
+      "ATVS": "./memes/spinner_2.jpg"
     };
 
     const app = {
       answers: {},
       muted: false,
       audioContext: null,
+      preloadedImages: [],
       sounds: {
         click: new Audio('./audio/click.wav'),
         whistle: new Audio('./audio/whistle.wav')
@@ -502,6 +701,14 @@
         result: document.getElementById('result')
       }
     };
+
+    function preloadImages() {
+      Object.values(PERSONALITY_MAP).forEach(path => {
+        const img = new Image();
+        img.src = path;
+        app.preloadedImages.push(img);
+      });
+    }
 
     function unlockAudio() {
       if (!app.audioContext) {
@@ -577,70 +784,114 @@
       const percent = (done / total) * 100;
       document.getElementById('progressBar').style.width = `${percent}%`;
       document.getElementById('progressText').textContent = `${done} / ${total}`;
-      document.getElementById('submitBtn').disabled = done < total;
+      
+      const hint = document.getElementById('completionHint');
+      if (done === total) {
+        hint.style.display = 'none';
+      }
     }
 
     function showResult() {
-      unlockAudio();
-      playSound('whistle');
-      if (!app.muted && navigator.vibrate) {
-        navigator.vibrate([100, 50, 300]);
+      const total = questions.length;
+      const done = Object.keys(app.answers).length;
+      
+      if (done < total) {
+        document.getElementById('completionHint').style.display = 'block';
+        playSound('click'); // Feedback for click even if blocked
+        return;
       }
 
-      const scores = {
-        Bottlers: 0, Exiles: 0, WageThieves: 0, Terrorists: 0,
-        Farmers: 0, FMNerds: 0, Spinners: 0, BrokenGiants: 0
-      };
-
-      Object.entries(app.answers).forEach(([qId, optIdx]) => {
-        const question = questions.find(q => q.id === qId);
-        const option = question.options[optIdx];
-        Object.entries(option.scores).forEach(([cat, val]) => {
-          scores[cat] += val;
-        });
-      });
-
-      // Find highest score
-      let maxScore = -1;
-      let winners = [];
-      Object.entries(scores).forEach(([cat, score]) => {
-        if (score > maxScore) {
-          maxScore = score;
-          winners = [cat];
-        } else if (score === maxScore) {
-          winners.push(cat);
+      try {
+        unlockAudio();
+        playSound('whistle');
+        if (!app.muted && navigator.vibrate) {
+          navigator.vibrate([100, 50, 300]);
         }
-      });
+      } catch (e) {
+        console.warn("Audio/Haptic feedback failed", e);
+      }
 
-      // Tie-breaker
-      const winner = winners[Math.floor(Math.random() * winners.length)];
-      const archetype = TYPE_LIBRARY[winner];
-      
-      // Random image selection (_1 or _2)
-      const variant = Math.floor(Math.random() * 2) + 1;
-      const assetName = archetype.assetPrefix || winner.toLowerCase();
-      const imagePath = `./memes/${assetName}_${variant}.jpg`;
+      // 1. Calculate Dimension Counts
+      const counts = { P: 0, A: 0, L: 0, T: 0, C: 0, V: 0, G: 0, S: 0 };
+      try {
+        Object.entries(app.answers).forEach(([qId, optIdx]) => {
+          const question = questions.find(q => q.id === qId);
+          if (question && question.options[optIdx]) {
+            const val = question.options[optIdx].val;
+            counts[val]++;
+          }
+        });
+      } catch (e) {
+        console.error("Error calculating counts", e);
+      }
 
-      // Apply result with animations
+      // 2. Generate DNA Code
+      const code = [
+        counts.P >= counts.A ? 'P' : 'A',
+        counts.L >= counts.T ? 'L' : 'T',
+        counts.C >= counts.V ? 'C' : 'V',
+        counts.G >= counts.S ? 'G' : 'S'
+      ].join('');
+
+      // 3. Update UI (DNA Code & Bars)
+      try {
+        const dnaDisplay = document.getElementById('result-dna-code');
+        if (dnaDisplay) dnaDisplay.textContent = `YOUR FOOTBALL DNA: ${code}`;
+
+        const updateBar = (id, val1, val2) => {
+          const el = document.getElementById(id);
+          if (el) {
+            const total = val1 + val2;
+            const percentage = total === 0 ? 50 : (val2 / total) * 100;
+            el.style.width = `${percentage}%`;
+          }
+        };
+
+        updateBar('bar-pa', counts.P, counts.A);
+        updateBar('bar-lt', counts.L, counts.T);
+        updateBar('bar-cv', counts.C, counts.V);
+        updateBar('bar-gs', counts.G, counts.S);
+      } catch (e) {
+        console.error("Error updating DNA UI", e);
+      }
+
+      // 4. Fetch Archetype & Image
+      const archetype = TYPE_LIBRARY[code] || { title: "The Unknown Entity", desc: "You are a mystery even to the football gods." };
+      const imagePath = PERSONALITY_MAP[code] || "./memes/farmers_1.jpg";
+
+      // 5. Update Polaroid Result
+      try {
+        const titleEl = document.getElementById('result-title');
+        const descEl = document.getElementById('result-desc');
+        const imgEl = document.getElementById('result-image');
+        
+        if (titleEl) titleEl.textContent = archetype.title;
+        if (descEl) descEl.textContent = archetype.desc;
+        if (imgEl) imgEl.src = imagePath;
+
+        const polaroid = document.getElementById('polaroid-container');
+        if (polaroid) {
+          // Subtle fixed tilt instead of random to keep it static as requested
+          polaroid.style.transform = `rotate(-1.5deg)`;
+        }
+      } catch (e) {
+        console.error("Error updating Polaroid UI", e);
+      }
+
+      // 6. Transition to Result Screen
       const resultScreen = document.getElementById('result');
-      resultScreen.classList.add('flash');
-      
-      document.getElementById('result-title').textContent = archetype.title;
-      document.getElementById('result-desc').textContent = archetype.desc;
-      document.getElementById('result-image').src = imagePath;
-
-      // Random tilt for Polaroid
-      const tilt = (Math.random() * 4 - 2).toFixed(2);
-      document.getElementById('polaroid-container').style.transform = `rotate(${tilt}deg)`;
+      if (resultScreen) resultScreen.classList.add('flash');
       
       showScreen('result');
       
-      // Remove flash after animation
-      setTimeout(() => resultScreen.classList.remove('flash'), 1000);
+      if (resultScreen) {
+        setTimeout(() => resultScreen.classList.remove('flash'), 1000);
+      }
     }
 
     document.getElementById('startBtn').addEventListener('click', () => {
       unlockAudio();
+      preloadImages(); // Preload images for instant reveal
       app.answers = {};
       renderQuestions();
       updateProgress();
