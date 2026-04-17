@@ -1205,22 +1205,25 @@
       copyBtn.style.cursor = 'wait';
       
       try {
+        // Create the share text with the football ad
+        const shareText = `${url}\n\n---\n⚽️ Want more football insights?\nDownload "All Football" App - The #1 App for real fans! 🏆\nGet it on App Store & Google Play!`;
+        
         // Modern clipboard API with fallback
         if (navigator.clipboard && navigator.clipboard.writeText) {
-          await navigator.clipboard.writeText(url);
+          await navigator.clipboard.writeText(shareText);
         } else {
           // Use fallback for browsers without clipboard API
-          fallbackCopyTextToClipboard(url);
+          fallbackCopyTextToClipboard(shareText);
         }
         
         // Success visual feedback
-        copyBtn.innerHTML = '<span>✅</span> Link Copied! Ready to Roast';
+        copyBtn.innerHTML = '<span>✅</span> Link & Ad Copied!';
         copyBtn.style.background = '#1B5E20';
         copyBtn.style.opacity = '1';
         copyBtn.style.cursor = 'default';
         
         // Show toast notification
-        showToast('Link copied! Paste it in your group chat.');
+        showToast('Link & Ad Copied! Thanks for spreading the word!');
         
         // Reset button after 2 seconds
         setTimeout(() => {
@@ -1260,7 +1263,7 @@
       try {
         const successful = document.execCommand('copy');
         if (successful) {
-          showToast('Link copied! Share it with your friends.');
+          showToast('Link & Ad Copied! Thanks for spreading the word!');
         } else {
           showToast('Failed to copy. Please copy the URL manually: ' + text);
         }
