@@ -608,6 +608,96 @@
       .shell { padding: 40px 15px; }
       .hero h1 { font-size: 32px; }
     }
+
+    /* All Football Ad Card Styling */
+    .af-ad-card {
+      background: linear-gradient(135deg, rgba(46, 125, 50, 0.1) 0%, rgba(27, 94, 32, 0.05) 100%);
+      border-radius: 12px;
+      padding: 12px 16px;
+      margin: 20px 0;
+      border: 1px solid rgba(46, 125, 50, 0.2);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      transition: all 0.3s ease;
+    }
+
+    .af-ad-card:hover {
+      background: linear-gradient(135deg, rgba(46, 125, 50, 0.15) 0%, rgba(27, 94, 32, 0.08) 100%);
+      border-color: rgba(46, 125, 50, 0.3);
+      transform: translateY(-2px);
+    }
+
+    .af-ad-card.quiz-size {
+      max-width: 400px;
+      margin: 0 auto 24px auto;
+    }
+
+    .af-ad-card.result-size {
+      max-width: 500px;
+      margin: 30px auto;
+    }
+
+    .af-ad-logo {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .af-ad-logo.quiz-logo {
+      height: 20px;
+      width: auto;
+    }
+
+    .af-ad-logo.result-logo {
+      height: 30px;
+      width: auto;
+    }
+
+    .af-ad-logo img {
+      height: 100%;
+      width: auto;
+      object-fit: contain;
+    }
+
+    .af-ad-text {
+      flex: 1;
+      font-size: 0.8rem;
+      line-height: 1.4;
+      color: #5a7d5a;
+      font-weight: 500;
+    }
+
+    .af-ad-text strong {
+      color: #2E7D32;
+      font-weight: 700;
+    }
+
+    .af-ad-text .highlight {
+      color: #1B5E20;
+      font-weight: 700;
+    }
+
+    @media (max-width: 600px) {
+      .af-ad-card {
+        flex-direction: column;
+        text-align: center;
+        gap: 8px;
+      }
+      
+      .af-ad-logo.quiz-logo {
+        height: 18px;
+      }
+      
+      .af-ad-logo.result-logo {
+        height: 25px;
+      }
+      
+      .af-ad-text {
+        font-size: 0.75rem;
+      }
+    }
   </style>
 </head>
 <body>
@@ -634,6 +724,16 @@
         <div class="topbar">
           <div class="progress"><span id="progressBar"></span></div>
           <div class="progress-text" id="progressText">0 / 12</div>
+        </div>
+
+        <!-- All Football Ad Card for Quiz -->
+        <div class="af-ad-card quiz-size">
+          <div class="af-ad-logo quiz-logo">
+            <img src="./AF.png" alt="All Football App Logo">
+          </div>
+          <div class="af-ad-text">
+            Discover <strong>All Football App</strong> — The #1 source for latest scores, team info, and football news worldwide! 🏆
+          </div>
         </div>
 
         <div id="questionList"></div>
@@ -691,6 +791,16 @@
         <div class="dimension-row">
           <div class="dim-labels"><span>Gamble (G)</span><span>Stable (S)</span></div>
           <div class="dim-bar-bg"><div class="dim-marker"></div><div id="bar-gs" class="dim-bar-fill"></div></div>
+        </div>
+      </div>
+
+      <!-- All Football Ad Card for Result -->
+      <div class="af-ad-card result-size">
+        <div class="af-ad-logo result-logo">
+          <img src="./AF.png" alt="All Football App Logo">
+        </div>
+        <div class="af-ad-text">
+          Discover <strong>All Football App</strong> — The #1 source for latest scores, team info, and football news worldwide! 🏆
         </div>
       </div>
 
