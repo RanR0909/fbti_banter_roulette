@@ -1,0 +1,1157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-5K9P8SVX6X"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-5K9P8SVX6X');
+  </script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FBTI - Football Banter Roulette</title>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Inter:wght@400;700;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-gradient: linear-gradient(135deg, #1a472a 0%, #0d2a1a 100%);
+      --panel: #FFFFFF;
+      --primary: #2E7D32;
+      --primary-dark: #1B5E20;
+      --referee-yellow: #FFD700;
+      --referee-yellow-dark: #FFC107;
+      --text-primary: #1B2E1B;
+      --text-muted: #667A66;
+      --border: #E0EEE0;
+      --shadow: 0 12px 40px rgba(0, 0, 0, 0.2);
+      --radius: 24px;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg-gradient);
+      background-attachment: fixed;
+      color: var(--text-primary);
+      min-height: 100vh;
+      line-height: 1.6;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* Pitch Line Pattern Overlay */
+    body::before {
+      content: "";
+      position: fixed;
+      top: 0; left: 0; width: 100%; height: 100%;
+      background-image: 
+        linear-gradient(rgba(255,255,255,0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.05) 1px, transparent 1px);
+      background-size: 100px 100px;
+      z-index: -1;
+      pointer-events: none;
+    }
+
+    .shell {
+      max-width: 600px;
+      margin: 0 auto;
+      padding: 60px 20px;
+    }
+
+    .card {
+      background: var(--panel);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 40px;
+      border: 1px solid rgba(255,255,255,0.1);
+    }
+
+    .hero {
+      text-align: center;
+    }
+
+    .hero h1 {
+      font-size: 42px;
+      color: #fff;
+      text-shadow: 0 4px 10px rgba(0,0,0,0.3);
+      margin-bottom: 24px;
+    }
+
+    .sub {
+      color: #a8cba8;
+      font-size: 18px;
+    }
+
+    button {
+      border: 0;
+      cursor: pointer;
+      transition: all .3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      font: inherit;
+      text-transform: uppercase;
+      font-weight: 900;
+      letter-spacing: 0.05em;
+      width: 100%;
+    }
+
+    button:hover { transform: translateY(-4px) scale(1.02); }
+    button:active { transform: translateY(-1px); }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      padding: 20px;
+      border-radius: 16px;
+      font-size: 18px;
+    }
+
+    .btn-referee {
+      background: var(--referee-yellow);
+      color: #000;
+      padding: 20px;
+      border-radius: 16px;
+      font-size: 18px;
+      box-shadow: 0 6px 0 var(--referee-yellow-dark);
+    }
+
+    .btn-referee:hover {
+      background: #ffe033;
+    }
+
+    .btn-secondary {
+      background: rgba(255,255,255,0.1);
+      color: #fff;
+      padding: 16px;
+      border-radius: 16px;
+      border: 2px solid rgba(255,255,255,0.2);
+    }
+
+    /* Animations */
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateX(30px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    @keyframes flashImpact {
+      0% { filter: brightness(1); }
+      50% { filter: brightness(3) contrast(1.5); }
+      100% { filter: brightness(1); }
+    }
+
+    .screen { display: none; }
+    .screen.active { display: block; animation: slideIn 0.5s ease-out; }
+    .screen.flash { animation: flashImpact 0.4s ease-out; }
+
+    .polaroid-frame {
+      background: #FFFFFF;
+      padding: 20px;
+      border-radius: 4px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+      margin-bottom: 40px;
+      position: relative;
+      transition: all 0.5s ease;
+      overflow: hidden;
+    }
+
+    .polaroid-frame::after {
+      content: "AUTHENTIC FOOTBALL PERSONALITY";
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) rotate(-30deg);
+      font-family: 'Inter', sans-serif;
+      font-weight: 900;
+      font-size: 24px;
+      color: rgba(0, 0, 0, 0.1);
+      border: 4px solid rgba(0, 0, 0, 0.1);
+      padding: 10px 20px;
+      pointer-events: none;
+      white-space: nowrap;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+    }
+
+    .polaroid-frame img {
+      width: 100%;
+      height: auto;
+      border: 1px solid #eee;
+    }
+
+    .dna-header {
+      text-align: center;
+      color: #fff;
+      margin-bottom: 30px;
+    }
+
+    .dna-code-display {
+      font-size: 32px;
+      font-weight: 900;
+      letter-spacing: 4px;
+      color: var(--referee-yellow);
+      text-shadow: 0 4px 10px rgba(0,0,0,0.3);
+    }
+
+    .expert-report-title {
+      font-size: 14px;
+      font-weight: 700;
+      opacity: 0.8;
+      margin-bottom: 5px;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      color: #fff;
+    }
+
+    .analysis-container {
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(10px);
+      border-radius: 20px;
+      padding: 30px;
+      margin-bottom: 40px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .dimension-row {
+      margin-bottom: 20px;
+    }
+
+    .dimension-row:last-child {
+      margin-bottom: 0;
+    }
+
+    .dim-labels {
+      display: flex;
+      justify-content: space-between;
+      color: #fff;
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .dim-bar-bg {
+      height: 12px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 6px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .dim-bar-fill {
+      height: 100%;
+      background: var(--referee-yellow);
+      width: 50%;
+      transition: width 1s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      box-shadow: 0 0 15px rgba(255, 215, 0, 0.3);
+    }
+
+    .dim-marker {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: rgba(255, 255, 255, 0.3);
+      left: 50%;
+      transform: translateX(-50%);
+    }
+
+    .polaroid-title {
+      font-family: 'Inter', sans-serif;
+      font-size: 28px;
+      font-weight: 900;
+      color: #111;
+      margin-top: 20px;
+      text-align: center;
+    }
+
+    .question-title {
+      font-size: 22px;
+      font-weight: 800;
+      margin-bottom: 40px;
+      line-height: 1.5;
+    }
+
+    .question {
+      margin-bottom: 64px;
+    }
+
+    .options {
+      display: grid;
+      gap: 20px;
+    }
+
+    .option {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      padding: 24px;
+      border-radius: 20px;
+      border: 1px solid var(--border);
+      background: #FFF;
+      cursor: pointer;
+      transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    .option:hover {
+      border-color: var(--primary);
+      background: #F8FBF8;
+      transform: translateY(-2px);
+    } 
+
+    .option:active {
+      transform: scale(0.95);
+      transition: 0.1s;
+    }
+
+    .option input { display: none; }
+
+    .option.selected {
+      border-color: var(--primary);
+      background: #F1F8F1;
+      box-shadow: 0 4px 12px rgba(46, 125, 50, 0.05);
+      transform: scale(1.02);
+    }
+
+    /* Mute Toggle Styling */
+    .mute-toggle {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      z-index: 1000;
+      width: 44px;
+      height: 44px;
+      background: rgba(255, 255, 255, 0.15);
+      backdrop-filter: blur(8px);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      font-size: 20px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .mute-toggle:hover {
+      background: rgba(255, 255, 255, 0.25);
+      transform: scale(1.1);
+    }
+
+    .mute-toggle.muted {
+      background: rgba(255, 69, 58, 0.2);
+      border-color: rgba(255, 69, 58, 0.3);
+    }
+
+    .option-code {
+      width: 24px;
+      height: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      border: 2px solid var(--border);
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--text-muted);
+    }
+
+    .option.selected .option-code {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #FFF;
+    }
+
+    .topbar {
+      margin-bottom: 24px;
+    }
+
+    .progress {
+      height: 10px;
+      background: #EDF5ED;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 8px;
+    }
+
+    .progress > span {
+      display: block;
+      width: 0;
+      height: 100%;
+      background: linear-gradient(90deg, #66BB6A, var(--primary));
+      transition: width .3s ease;
+    }
+
+    .progress-text {
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 700;
+      text-align: right;
+    }
+
+    .footer {
+      margin-top: 40px;
+      text-align: center;
+      color: #a8cba8;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .completion-hint {
+      color: #ff453a;
+      font-size: 14px;
+      font-weight: 800;
+      text-align: center;
+      margin-bottom: 8px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      display: none;
+      animation: fadeIn 0.3s ease-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .result-desc {
+      font-family: 'Caveat', cursive;
+      font-size: 32px;
+      color: #FFFFFF;
+      text-align: center;
+      padding: 30px;
+      margin-bottom: 40px;
+      line-height: 1.1;
+      position: relative;
+      background: rgba(0, 0, 0, 0.3);
+      backdrop-filter: blur(8px);
+      border-radius: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+    }
+
+    .result-desc::before {
+      content: '"';
+      position: absolute;
+      top: 5px;
+      left: 15px;
+      font-size: 60px;
+      opacity: 0.2;
+      font-family: serif;
+      color: #fff;
+    }
+
+    .expert-scouting-report-tag {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--referee-yellow);
+      text-align: center;
+      margin-bottom: 10px;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+    }
+
+    /* Share Action Group */
+    .share-group {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      margin-bottom: 40px;
+    }
+
+    .btn-share {
+      background: var(--primary);
+      color: #fff;
+      padding: 20px 16px;
+      border-radius: 12px;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      box-shadow: 0 4px 15px rgba(46, 125, 50, 0.2);
+      min-height: 56px;
+    }
+
+    .btn-share-secondary {
+      background: var(--primary-dark);
+      color: #fff;
+      border: 2px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .btn-share:hover, .btn-share-secondary:hover {
+      transform: translateY(-3px) scale(1.02);
+      box-shadow: 0 6px 20px rgba(46, 125, 50, 0.3);
+    }
+
+    .btn-restart-outline {
+      background: transparent;
+      color: #a8cba8;
+      border: 2px solid rgba(168, 203, 168, 0.3);
+      padding: 14px;
+      border-radius: 12px;
+      font-size: 14px;
+      margin-top: 20px;
+    }
+
+    .btn-restart-outline:hover {
+      border-color: #a8cba8;
+      background: rgba(168, 203, 168, 0.05);
+    }
+
+    /* Toast Notification */
+    #toast {
+      position: fixed;
+      bottom: 40px;
+      left: 50%;
+      transform: translateX(-50%) translateY(100px);
+      background: rgba(0, 0, 0, 0.8);
+      color: #fff;
+      padding: 12px 24px;
+      border-radius: 30px;
+      font-size: 14px;
+      font-weight: 700;
+      z-index: 2000;
+      transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      pointer-events: none;
+      white-space: nowrap;
+    }
+
+    #toast.active {
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Modal Overlay */
+    .modal-overlay {
+      position: fixed;
+      top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(0, 0, 0, 0.8);
+      backdrop-filter: blur(5px);
+      z-index: 3000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal-card {
+      background: var(--panel);
+      padding: 32px;
+      border-radius: 24px;
+      text-align: center;
+      max-width: 400px;
+      width: 100%;
+      animation: slideIn 0.3s ease-out;
+    }
+
+    .modal-card h3 {
+      font-size: 20px;
+      font-weight: 900;
+      margin-bottom: 12px;
+      color: var(--primary);
+    }
+
+    .modal-card p {
+      color: var(--text-muted);
+      margin-bottom: 24px;
+    }
+
+    @media (max-width: 600px) {
+      .share-group {
+        grid-template-columns: 1fr;
+      }
+      .shell { padding: 40px 15px; }
+      .hero h1 { font-size: 32px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="mute-toggle" id="muteToggle" title="Toggle Sound & Vibration">
+    <span id="muteIcon">🔊</span>
+  </div>
+
+  <div class="shell">
+    <!-- Intro Screen -->
+    <section id="intro" class="screen active">
+      <div class="hero">
+        <h1>FBTI Banter Roulette</h1>
+        <p class="sub">12 questions. 8 archetypes. 1 true football identity. Are you a tactical genius or just a payroll predator?</p>
+        <div class="card" style="margin-top: 40px;">
+          <button id="startBtn" class="btn-primary">Start the Chaos</button>
+          <div class="footer" style="color: var(--text-muted); margin-top: 20px;">Inspired by football culture & pure banter.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Test Screen -->
+    <section id="test" class="screen">
+      <div class="card">
+        <div class="topbar">
+          <div class="progress"><span id="progressBar"></span></div>
+          <div class="progress-text" id="progressText">0 / 12</div>
+        </div>
+
+        <div id="questionList"></div>
+
+        <div style="display:flex; flex-direction: column; gap: 16px; margin-top: 48px;">
+          <div id="completionHint" class="completion-hint">Please complete all 12 questions first! ⚽️</div>
+          <button id="submitBtn" class="btn-primary">Final Whistle</button>
+          <button id="backIntroBtn" class="btn-secondary">Back to Tunnel</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Result Screen -->
+    <section id="result" class="screen">
+      <div class="dna-header">
+        <div class="expert-report-title">Expert Scouting Report Generated</div>
+        <div class="dna-code-display" id="result-dna-code">DNA: XXXX</div>
+      </div>
+
+      <div class="polaroid-frame" id="polaroid-container">
+        <img id="result-image" src="" alt="Football Personality Result" />
+        <div class="polaroid-title" id="result-title"></div>
+      </div>
+
+      <div class="expert-scouting-report-tag">Expert Scouting Report</div>
+      <div id="result-desc" class="result-desc"></div>
+
+      <div class="share-group">
+        <button id="saveBtn" class="btn-share">
+          <span>💾</span> Save Report
+        </button>
+        <button id="copyBtn" class="btn-share btn-share-secondary">
+          <span>🔗</span> Copy Test Link
+        </button>
+      </div>
+
+      <div class="analysis-container">
+        <div class="dimension-row">
+          <div class="dim-labels"><span>Partisan (P)</span><span>Agnostic (A)</span></div>
+          <div class="dim-bar-bg"><div class="dim-marker"></div><div id="bar-pa" class="dim-bar-fill"></div></div>
+        </div>
+        <div class="dimension-row">
+          <div class="dim-labels"><span>Logic (L)</span><span>Technical (T)</span></div>
+          <div class="dim-bar-bg"><div class="dim-marker"></div><div id="bar-lt" class="dim-bar-fill"></div></div>
+        </div>
+        <div class="dimension-row">
+          <div class="dim-labels"><span>Cynical (C)</span><span>Victorious (V)</span></div>
+          <div class="dim-bar-bg"><div class="dim-marker"></div><div id="bar-cv" class="dim-bar-fill"></div></div>
+        </div>
+        <div class="dimension-row">
+          <div class="dim-labels"><span>Gamble (G)</span><span>Stable (S)</span></div>
+          <div class="dim-bar-bg"><div class="dim-marker"></div><div id="bar-gs" class="dim-bar-fill"></div></div>
+        </div>
+      </div>
+
+      <div style="display:flex; flex-direction: column; gap: 12px; margin-top: 20px;">
+        <button id="toTopBtn" class="btn-secondary">Back to Home</button>
+        <button id="restartBtn" class="btn-restart-outline">RE-ROLL MY SEASON</button>
+      </div>
+    </section>
+  </div>
+
+  <!-- UI Utilities -->
+  <div id="toast">Link copied! Share it with your friends.</div>
+
+  <div id="saveModal" class="modal-overlay">
+    <div class="modal-card">
+      <h3>Save Your Report</h3>
+      <p>Long-press the image above to save your Football DNA report to your album!</p>
+      <button id="closeModalBtn" class="btn-primary">Got it!</button>
+    </div>
+  </div>
+
+  <script>
+    const questions = [
+      {
+        id: 'q1',
+        dim: 'PA',
+        text: 'Your team is 2-0 up at the 80th minute. Thoughts?',
+        options: [
+          { label: "We’ve got this! Time to celebrate!", val: 'P' },
+          { label: "I’m still sweating. I know exactly how this ends.", val: 'A' }
+        ]
+      },
+      {
+        id: 'q2',
+        dim: 'CV',
+        text: 'Your team just lost 4-0 to a relegation-zone side. Your reaction?',
+        options: [
+          { label: "The manager is a tactical genius, we just need to 'Trust the Process'.", val: 'V' },
+          { label: "I’m not even mad anymore. I’m just looking forward to the memes.", val: 'C' }
+        ]
+      },
+      {
+        id: 'q3',
+        dim: 'LT',
+        text: 'What’s the most satisfying scoreline in football?',
+        options: [
+          { label: "A chaotic 4-3 with zero defending.", val: 'T' },
+          { label: "A disgusting 1-0 win with 10 players behind the ball.", val: 'L' }
+        ]
+      },
+      {
+        id: 'q4',
+        dim: 'LT',
+        text: 'An 80-million-euro winger has 0 goals and 0 assists this season. Why?',
+        options: [
+          { label: "He’s a 'technical artist' who adds rhythm to the game.", val: 'T' },
+          { label: "He’s a professional thief successfully robbing the club’s HR department.", val: 'L' }
+        ]
+      },
+      {
+        id: 'q5',
+        dim: 'PA',
+        text: 'A star player leaves your club for a massive salary in a "League of Farmers". You think:',
+        options: [
+          { label: "Traitor! He has no ambition!", val: 'P' },
+          { label: "Secure the bag, king! I’d do the same for half that money.", val: 'A' }
+        ]
+      },
+      {
+        id: 'q6',
+        dim: 'GS',
+        text: 'Your striker misses a sitter but has a "7.8" rating on SofaScore. You say:',
+        options: [
+          { label: "He was useless. Watch the game with your eyes, not an app!", val: 'G' },
+          { label: "His 'underlying numbers' are elite. He’s just unlucky.", val: 'S' }
+        ]
+      },
+      {
+        id: 'q7',
+        dim: 'CV',
+        text: 'What is "Terrorist Football" to you?',
+        options: [
+          { label: "A crime against the sport that should be banned.", val: 'C' },
+          { label: "A misunderstood masterpiece. Winning is the only beauty.", val: 'V' }
+        ]
+      },
+      {
+        id: 'q8',
+        dim: 'GS',
+        text: 'You see a 17-year-old talent in the Bulgarian 2nd division. What do you do?',
+        options: [
+          { label: "Who cares? Can he do it on a rainy night in Stoke?", val: 'G' },
+          { label: "Add him to my FM shortlist and tweet that he's the 'Next Messi'.", val: 'S' }
+        ]
+      },
+      {
+        id: 'q9',
+        dim: 'CV',
+        text: 'Your manager makes a triple defensive sub while chasing a goal. You think:',
+        options: [
+          { label: "He’s a bald fraud who has lost his mind.", val: 'C' },
+          { label: "He's cooking. Something beyond our mortal understanding is happening.", val: 'V' }
+        ]
+      },
+      {
+        id: 'q10',
+        dim: 'PA',
+        text: 'Your team didn\'t qualify for the World Cup. How do you spend your summer?',
+        options: [
+          { label: "Watching old highlights from 2006 and crying.", val: 'P' },
+          { label: "Picking a new 'temporary' team to support (probably Brazil or France).", val: 'A' }
+        ]
+      },
+      {
+        id: 'q11',
+        dim: 'LT',
+        text: 'A player does 360-degree spins for no reason and then loses the ball. Your take?',
+        options: [
+          { label: "GET HIM OFF THE PITCH!", val: 'L' },
+          { label: "That’s cinema. This is why I pay for the ticket.", val: 'T' }
+        ]
+      },
+      {
+        id: 'q12',
+        dim: 'GS',
+        text: 'The club’s Net Spend is positive, but the trophy cabinet is empty. Are you happy?',
+        options: [
+          { label: "No, I want trophies, not a healthy balance sheet!", val: 'G' },
+          { label: "Yes! We are winning the 'Financial Fair Play' Trophy!", val: 'S' }
+        ]
+      }
+    ];
+
+    const TYPE_LIBRARY = {
+      // DNA Combinations mapping to Archetypes (P/A, L/T, C/V, G/S)
+      "PLCG": { title: "The Bitter Traditionalist", desc: "You value loyalty above all, results above beauty, and you're pretty sure the game died in 1994." },
+      "PLCS": { title: "The Result-Oriented Believer", desc: "Loyal to the core, you don't care how you win as long as the 3 points are in the bag." },
+      "PLVG": { title: "The Modern Purist", desc: "You believe in a system that wins with style and grace." },
+      "PLVS": { title: "The Technical Analyst", desc: "You analyze every touch and value the technical stability of the team." },
+      "PTCG": { title: "The Aesthetic Cynic", desc: "You want beautiful football but you're convinced your team is incapable of it." },
+      "PTCS": { title: "The Joga Bonito Believer", desc: "Winning is nothing without flair. You believe in the beauty of the game." },
+      "PTVG": { title: "The Flair Merchant", desc: "You only care about step-overs and rabonas. Winning is secondary to looking good on TikTok." },
+      "PTVS": { title: "The High-Line Dreamer", desc: "You want total football and technical perfection, even if it means losing 5-4." },
+      "ALCG": { title: "The Neutral Critic", desc: "You watch for the drama and love pointing out when a 'big club' fails." },
+      "ALCS": { title: "The Practical Observer", desc: "You appreciate efficiency and results, no matter who is playing." },
+      "ALVG": { title: "The Calculated Partisan", desc: "You're a loyal fan who values stability but is willing to take a risk for a trophy." },
+      "ALVS": { title: "The Resilient Believer", desc: "Through thick and thin, you believe in the system and the power of victory." },
+      "ATCG": { title: "The Tactical Hipster", desc: "You care about inverted fullbacks more than goals. A neutral with an attitude." },
+      "ATCS": { title: "The Statistical Scout", desc: "You look for consistency and reliability in every team you watch through data." },
+      "ATVG": { title: "The Pure Enthusiast", desc: "You just love the game for its beauty and celebrate every goal like a neutral." },
+      "ATVS": { title: "The Aesthetic Tourist", desc: "You travel to see the best players and the most beautiful stadiums." }
+    };
+
+    const PERSONALITY_MAP = {
+      // Terrorists (PLC-)
+      "PLCG": "./memes/terrorists_2.jpg",
+      "PLCS": "./memes/terrorists_1.jpg",
+      // Broken Giants (PLV-)
+      "PLVG": "./memes/brokengiants_1.jpg",
+      "PLVS": "./memes/brokengiants_2.jpg",
+      // Bottlers (PTC-)
+      "PTCG": "./memes/bottlers_2.jpg",
+      "PTCS": "./memes/bottlers_1.jpg",
+      // Spinners (PTV-)
+      "PTVG": "./memes/spinner_1.jpg",
+      "PTVS": "./memes/spinner_2.jpg",
+      // Farmers (ALC-)
+      "ALCG": "./memes/farmers_2.jpg",
+      "ALCS": "./memes/farmers_1.jpg",
+      // FMNerds (ALV-)
+      "ALVG": "./memes/fmnerds_2.jpg",
+      "ALVS": "./memes/fmnerds_1.jpg",
+      // Exiles (ATC-)
+      "ATCG": "./memes/exiles_1.jpg",
+      "ATCS": "./memes/exiles_2.jpg",
+      // Enthusiasts (ATV-)
+      "ATVG": "./memes/spinner_1.jpg",
+      "ATVS": "./memes/spinner_2.jpg"
+    };
+
+    const app = {
+      answers: {},
+      muted: false,
+      audioContext: null,
+      preloadedImages: [],
+      sounds: {
+        click: new Audio('./audio/click.wav'),
+        whistle: new Audio('./audio/whistle.wav')
+      },
+      screens: {
+        intro: document.getElementById('intro'),
+        test: document.getElementById('test'),
+        result: document.getElementById('result')
+      }
+    };
+
+    function preloadImages() {
+      Object.values(PERSONALITY_MAP).forEach(path => {
+        const img = new Image();
+        img.src = path;
+        app.preloadedImages.push(img);
+      });
+    }
+
+    function unlockAudio() {
+      if (!app.audioContext) {
+        app.audioContext = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      // Resume if suspended (common in browsers)
+      if (app.audioContext.state === 'suspended') {
+        app.audioContext.resume();
+      }
+    }
+
+    function playSound(name) {
+      if (app.muted) return;
+      const sound = app.sounds[name];
+      if (sound) {
+        sound.currentTime = 0;
+        sound.play().catch(e => console.log("Audio play blocked", e));
+      }
+    }
+
+    function toggleMute() {
+      app.muted = !app.muted;
+      const muteIcon = document.getElementById('muteIcon');
+      const muteBtn = document.getElementById('muteToggle');
+      muteIcon.textContent = app.muted ? '🔇' : '🔊';
+      muteBtn.classList.toggle('muted', app.muted);
+    }
+
+    document.getElementById('muteToggle').addEventListener('click', toggleMute);
+
+    function showScreen(name) {
+      Object.entries(app.screens).forEach(([key, el]) => {
+        el.classList.toggle('active', key === name);
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderQuestions() {
+      const container = document.getElementById('questionList');
+      container.innerHTML = '';
+      questions.forEach((q, index) => {
+        const div = document.createElement('div');
+        div.className = 'question';
+        div.innerHTML = `
+          <div class="question-title">${index + 1}. ${q.text}</div>
+          <div class="options">
+            ${q.options.map((opt, i) => `
+              <label class="option ${app.answers[q.id] === i ? 'selected' : ''}">
+                <input type="radio" name="${q.id}" value="${i}" ${app.answers[q.id] === i ? 'checked' : ''}>
+                <div class="option-code">${String.fromCharCode(65 + i)}</div>
+                <div>${opt.label}</div>
+              </label>
+            `).join('')}
+          </div>
+        `;
+        container.appendChild(div);
+      });
+
+      container.querySelectorAll('input').forEach(input => {
+        input.addEventListener('change', (e) => {
+          unlockAudio();
+          playSound('click');
+          app.answers[e.target.name] = parseInt(e.target.value);
+          renderQuestions();
+          updateProgress();
+        });
+      });
+    }
+
+    function updateProgress() {
+      const total = questions.length;
+      const done = Object.keys(app.answers).length;
+      const percent = (done / total) * 100;
+      document.getElementById('progressBar').style.width = `${percent}%`;
+      document.getElementById('progressText').textContent = `${done} / ${total}`;
+      
+      const hint = document.getElementById('completionHint');
+      if (done === total) {
+        hint.style.display = 'none';
+      }
+    }
+
+    function showResult() {
+      const total = questions.length;
+      const done = Object.keys(app.answers).length;
+      
+      if (done < total) {
+        document.getElementById('completionHint').style.display = 'block';
+        playSound('click'); // Feedback for click even if blocked
+        return;
+      }
+
+      try {
+        unlockAudio();
+        playSound('whistle');
+        if (!app.muted && navigator.vibrate) {
+          navigator.vibrate([100, 50, 300]);
+        }
+      } catch (e) {
+        console.warn("Audio/Haptic feedback failed", e);
+      }
+
+      // 1. Calculate Dimension Counts
+      const counts = { P: 0, A: 0, L: 0, T: 0, C: 0, V: 0, G: 0, S: 0 };
+      try {
+        Object.entries(app.answers).forEach(([qId, optIdx]) => {
+          const question = questions.find(q => q.id === qId);
+          if (question && question.options[optIdx]) {
+            const val = question.options[optIdx].val;
+            counts[val]++;
+          }
+        });
+      } catch (e) {
+        console.error("Error calculating counts", e);
+      }
+
+      // 2. Generate DNA Code
+      const code = [
+        counts.P >= counts.A ? 'P' : 'A',
+        counts.L >= counts.T ? 'L' : 'T',
+        counts.C >= counts.V ? 'C' : 'V',
+        counts.G >= counts.S ? 'G' : 'S'
+      ].join('');
+
+      // 3. Update UI (DNA Code & Bars)
+      try {
+        const dnaDisplay = document.getElementById('result-dna-code');
+        if (dnaDisplay) dnaDisplay.textContent = `YOUR FOOTBALL DNA: ${code}`;
+
+        const updateBar = (id, val1, val2) => {
+          const el = document.getElementById(id);
+          if (el) {
+            const total = val1 + val2;
+            const percentage = total === 0 ? 50 : (val2 / total) * 100;
+            el.style.width = `${percentage}%`;
+          }
+        };
+
+        updateBar('bar-pa', counts.P, counts.A);
+        updateBar('bar-lt', counts.L, counts.T);
+        updateBar('bar-cv', counts.C, counts.V);
+        updateBar('bar-gs', counts.G, counts.S);
+      } catch (e) {
+        console.error("Error updating DNA UI", e);
+      }
+
+      // 4. Fetch Archetype & Image
+      const archetype = TYPE_LIBRARY[code] || { title: "The Unknown Entity", desc: "You are a mystery even to the football gods." };
+      const imagePath = PERSONALITY_MAP[code] || "./memes/farmers_1.jpg";
+
+      // 5. Update Polaroid Result
+      try {
+        const titleEl = document.getElementById('result-title');
+        const descEl = document.getElementById('result-desc');
+        const imgEl = document.getElementById('result-image');
+        
+        if (titleEl) titleEl.textContent = archetype.title;
+        if (descEl) descEl.textContent = archetype.desc;
+        if (imgEl) imgEl.src = imagePath;
+
+        const polaroid = document.getElementById('polaroid-container');
+        if (polaroid) {
+          // Subtle fixed tilt instead of random to keep it static as requested
+          polaroid.style.transform = `rotate(-1.5deg)`;
+        }
+      } catch (e) {
+        console.error("Error updating Polaroid UI", e);
+      }
+
+      // 6. Transition to Result Screen
+      const resultScreen = document.getElementById('result');
+      if (resultScreen) resultScreen.classList.add('flash');
+      
+      showScreen('result');
+      
+      if (resultScreen) {
+        setTimeout(() => resultScreen.classList.remove('flash'), 1000);
+      }
+
+      // GA4 Event: Track result generation
+      if (typeof gtag !== 'undefined') {
+        gtag('event', 'generate_result', {
+          'football_dna': code,
+          'personality_type': archetype.title
+        });
+        console.log("GA4 Event Sent: generate_result", { football_dna: code, personality_type: archetype.title });
+      } else {
+        console.warn("GA4 gtag not available for generate_result event");
+      }
+    }
+
+    document.getElementById('startBtn').addEventListener('click', () => {
+      unlockAudio();
+      preloadImages(); // Preload images for instant reveal
+      app.answers = {};
+      renderQuestions();
+      updateProgress();
+      showScreen('test');
+    });
+
+    document.getElementById('backIntroBtn').addEventListener('click', () => {
+      unlockAudio();
+      showScreen('intro');
+    });
+    
+    document.getElementById('submitBtn').addEventListener('click', showResult);
+    
+    document.getElementById('restartBtn').addEventListener('click', () => {
+      // GA4 Event: Track play again click
+      if (typeof gtag !== 'undefined') {
+        gtag('event', 'click_play_again');
+        console.log("GA4 Event Sent: click_play_again");
+      } else {
+        console.warn("GA4 gtag not available for click_play_again event");
+      }
+      
+      unlockAudio();
+      app.answers = {};
+      renderQuestions();
+      updateProgress();
+      showScreen('test');
+    });
+    
+    document.getElementById('toTopBtn').addEventListener('click', () => {
+      unlockAudio();
+      showScreen('intro');
+    });
+
+    // Share Functionality
+    const toast = document.getElementById('toast');
+    const saveModal = document.getElementById('saveModal');
+
+    document.getElementById('copyBtn').addEventListener('click', () => {
+      const url = window.location.href;
+      
+      // GA4 Event: Track share link click
+      if (typeof gtag !== 'undefined') {
+        gtag('event', 'click_share_link');
+        console.log("GA4 Event Sent: click_share_link");
+      } else {
+        console.warn("GA4 gtag not available for click_share_link event");
+      }
+      
+      // Modern clipboard API with fallback
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(() => {
+          showToast('Link copied! Share it with your friends.');
+        }).catch(err => {
+          // Fallback to old method if modern API fails
+          fallbackCopyTextToClipboard(url);
+        });
+      } else {
+        // Use fallback for browsers without clipboard API
+        fallbackCopyTextToClipboard(url);
+      }
+    });
+
+    function fallbackCopyTextToClipboard(text) {
+      const textArea = document.createElement('textarea');
+      textArea.value = text;
+      textArea.style.position = 'fixed';
+      textArea.style.left = '-999999px';
+      textArea.style.top = '-999999px';
+      document.body.appendChild(textArea);
+      textArea.focus();
+      textArea.select();
+      
+      try {
+        const successful = document.execCommand('copy');
+        if (successful) {
+          showToast('Link copied! Share it with your friends.');
+        } else {
+          showToast('Failed to copy. Please copy the URL manually: ' + text);
+        }
+      } catch (err) {
+        showToast('Failed to copy. Please copy the URL manually: ' + text);
+      }
+      
+      document.body.removeChild(textArea);
+    }
+
+    function showToast(message) {
+      toast.textContent = message;
+      toast.classList.add('active');
+      setTimeout(() => toast.classList.remove('active'), 2500);
+    }
+
+    document.getElementById('saveBtn').addEventListener('click', () => {
+      // GA4 Event: Track save hint click
+      if (typeof gtag !== 'undefined') {
+        gtag('event', 'click_save_hint');
+        console.log("GA4 Event Sent: click_save_hint");
+      } else {
+        console.warn("GA4 gtag not available for click_save_hint event");
+      }
+      
+      saveModal.style.display = 'flex';
+    });
+
+    document.getElementById('closeModalBtn').addEventListener('click', () => {
+      saveModal.style.display = 'none';
+    });
+
+    // Close modal on background click
+    saveModal.addEventListener('click', (e) => {
+      if (e.target === saveModal) saveModal.style.display = 'none';
+    });
+  </script>
+</body>
+</html>

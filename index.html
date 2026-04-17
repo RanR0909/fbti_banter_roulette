@@ -12,6 +12,21 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>FBTI - Football Banter Roulette</title>
+  
+  <!-- Open Graph Meta Tags for Social Sharing -->
+  <meta property="og:title" content="What's your Football DNA? | FBTI Test">
+  <meta property="og:description" content="I just got my DNA report. Turns out I'm a 'Vibe Specialist'. Check yours!">
+  <meta property="og:image" content="https://example.com/preview-image.jpg">
+  <meta property="og:url" content="https://example.com">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="FBTI Football Banter Roulette">
+  
+  <!-- Twitter Card Meta Tags -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="What's your Football DNA? | FBTI Test">
+  <meta name="twitter:description" content="I just got my DNA report. Turns out I'm a 'Vibe Specialist'. Check yours!">
+  <meta name="twitter:image" content="https://example.com/preview-image.jpg">
+  
   <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Inter:wght@400;700;900&display=swap" rel="stylesheet">
   <style>
     :root {
@@ -139,6 +154,12 @@
       100% { filter: brightness(1); }
     }
 
+    @keyframes pulse {
+      0% { transform: scale(1); box-shadow: 0 4px 15px rgba(46, 125, 50, 0.2); }
+      50% { transform: scale(1.03); box-shadow: 0 6px 25px rgba(46, 125, 50, 0.4); }
+      100% { transform: scale(1); box-shadow: 0 4px 15px rgba(46, 125, 50, 0.2); }
+    }
+
     .screen { display: none; }
     .screen.active { display: block; animation: slideIn 0.5s ease-out; }
     .screen.flash { animation: flashImpact 0.4s ease-out; }
@@ -240,10 +261,27 @@
 
     .dim-bar-fill {
       height: 100%;
-      background: var(--referee-yellow);
-      width: 50%;
-      transition: width 1s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-      box-shadow: 0 0 15px rgba(255, 215, 0, 0.3);
+      background: linear-gradient(90deg, #FFD700, #FFA500);
+      width: 0%;
+      transition: width 1.5s ease-out;
+      box-shadow: 0 0 20px rgba(255, 165, 0, 0.5), 0 0 10px rgba(255, 215, 0, 0.3);
+      border-radius: 6px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .dim-bar-fill::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: linear-gradient(90deg, 
+        rgba(255, 255, 255, 0.2) 0%, 
+        rgba(255, 255, 255, 0.1) 50%, 
+        rgba(255, 255, 255, 0) 100%);
+      pointer-events: none;
     }
 
     .dim-marker {
@@ -485,6 +523,10 @@
       box-shadow: 0 6px 20px rgba(46, 125, 50, 0.3);
     }
 
+    .btn-pulse {
+      animation: pulse 2s infinite;
+    }
+
     .btn-restart-outline {
       background: transparent;
       color: #a8cba8;
@@ -506,7 +548,7 @@
       bottom: 40px;
       left: 50%;
       transform: translateX(-50%) translateY(100px);
-      background: rgba(0, 0, 0, 0.8);
+      background: #1B5E20;
       color: #fff;
       padding: 12px 24px;
       border-radius: 30px;
@@ -516,6 +558,8 @@
       transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
       pointer-events: none;
       white-space: nowrap;
+      box-shadow: 0 4px 15px rgba(27, 94, 32, 0.3);
+      border: 1px solid rgba(255, 255, 255, 0.1);
     }
 
     #toast.active {
@@ -617,12 +661,17 @@
       <div class="expert-scouting-report-tag">Expert Scouting Report</div>
       <div id="result-desc" class="result-desc"></div>
 
+      <div style="text-align: center; margin-bottom: 30px;">
+        <h2 style="color: #fff; font-size: 28px; margin-bottom: 10px;">Who's the Real Ball Knowledge King?</h2>
+        <p style="color: #a8cba8; font-size: 16px;">Think your friends are casuals? Send them this DNA test.</p>
+      </div>
+
       <div class="share-group">
         <button id="saveBtn" class="btn-share">
-          <span>💾</span> Save Report
+          <span>📸</span> Save DNA Report
         </button>
         <button id="copyBtn" class="btn-share btn-share-secondary">
-          <span>🔗</span> Copy Test Link
+          <span>🔗</span> Copy & Roast Friends
         </button>
       </div>
 
@@ -910,6 +959,21 @@
           app.answers[e.target.name] = parseInt(e.target.value);
           renderQuestions();
           updateProgress();
+          
+          // GA4 Event: Track question completion for funnel drop-off analysis
+          if (typeof gtag === 'function') {
+            const currentQuestionIndex = Object.keys(app.answers).length - 1;
+            gtag('event', 'question_complete', {
+              'question_id': currentQuestionIndex + 1,
+              'total_questions': 12
+            });
+            console.log("GA4 Event Sent: question_complete", { 
+              question_id: currentQuestionIndex + 1, 
+              total_questions: 12 
+            });
+          } else {
+            console.warn("GA4 gtag not available for question_complete event");
+          }
         });
       });
     }
@@ -974,19 +1038,48 @@
         const dnaDisplay = document.getElementById('result-dna-code');
         if (dnaDisplay) dnaDisplay.textContent = `YOUR FOOTBALL DNA: ${code}`;
 
-        const updateBar = (id, val1, val2) => {
+        // Helper function to generate consistent pseudo-random tilt based on dimension
+        const getPersonalityTilt = (dimension) => {
+          // Create a simple hash from dimension string to get consistent tilt
+          let hash = 0;
+          for (let i = 0; i < dimension.length; i++) {
+            hash = ((hash << 5) - hash) + dimension.charCodeAt(i);
+            hash = hash & hash; // Convert to 32-bit integer
+          }
+          // Generate tilt between -10% and +10%
+          return ((hash % 21) - 10) / 100;
+        };
+
+        const updateBar = (id, val1, val2, dimension) => {
           const el = document.getElementById(id);
           if (el) {
             const total = val1 + val2;
-            const percentage = total === 0 ? 50 : (val2 / total) * 100;
-            el.style.width = `${percentage}%`;
+            let percentage = total === 0 ? 50 : (val2 / total) * 100;
+            
+            // Add personality tilt for visual variety (±10%)
+            const tilt = getPersonalityTilt(dimension);
+            percentage = percentage + (tilt * 100);
+            
+            // Clamp range between 15% and 85%
+            percentage = Math.max(15, Math.min(85, percentage));
+            
+            // Reset width to 0 for animation
+            el.style.width = '0%';
+            
+            // Trigger reflow to ensure animation works
+            void el.offsetWidth;
+            
+            // Animate to final percentage
+            setTimeout(() => {
+              el.style.width = `${percentage}%`;
+            }, 100);
           }
         };
 
-        updateBar('bar-pa', counts.P, counts.A);
-        updateBar('bar-lt', counts.L, counts.T);
-        updateBar('bar-cv', counts.C, counts.V);
-        updateBar('bar-gs', counts.G, counts.S);
+        updateBar('bar-pa', counts.P, counts.A, 'PA');
+        updateBar('bar-lt', counts.L, counts.T, 'LT');
+        updateBar('bar-cv', counts.C, counts.V, 'CV');
+        updateBar('bar-gs', counts.G, counts.S, 'GS');
       } catch (e) {
         console.error("Error updating DNA UI", e);
       }
@@ -1025,12 +1118,18 @@
       }
 
       // GA4 Event: Track result generation
-      if (typeof gtag !== 'undefined') {
+      if (typeof gtag === 'function') {
         gtag('event', 'generate_result', {
           'football_dna': code,
           'personality_type': archetype.title
         });
         console.log("GA4 Event Sent: generate_result", { football_dna: code, personality_type: archetype.title });
+        
+        // GA4 Event: Track quiz completion for completion rate analysis
+        gtag('event', 'quiz_finish', {
+          'score_group': archetype.title
+        });
+        console.log("GA4 Event Sent: quiz_finish", { score_group: archetype.title });
       } else {
         console.warn("GA4 gtag not available for generate_result event");
       }
@@ -1043,6 +1142,14 @@
       renderQuestions();
       updateProgress();
       showScreen('test');
+      
+      // GA4 Event: Track quiz start for user interaction analysis
+      if (typeof gtag === 'function') {
+        gtag('event', 'quiz_start');
+        console.log("GA4 Event Sent: quiz_start");
+      } else {
+        console.warn("GA4 gtag not available for quiz_start event");
+      }
     });
 
     document.getElementById('backIntroBtn').addEventListener('click', () => {
@@ -1054,7 +1161,7 @@
     
     document.getElementById('restartBtn').addEventListener('click', () => {
       // GA4 Event: Track play again click
-      if (typeof gtag !== 'undefined') {
+      if (typeof gtag === 'function') {
         gtag('event', 'click_play_again');
         console.log("GA4 Event Sent: click_play_again");
       } else {
@@ -1077,28 +1184,66 @@
     const toast = document.getElementById('toast');
     const saveModal = document.getElementById('saveModal');
 
-    document.getElementById('copyBtn').addEventListener('click', () => {
+    document.getElementById('copyBtn').addEventListener('click', async () => {
       const url = window.location.href;
+      const copyBtn = document.getElementById('copyBtn');
+      const originalHTML = copyBtn.innerHTML;
       
       // GA4 Event: Track share link click
-      if (typeof gtag !== 'undefined') {
-        gtag('event', 'click_share_link');
-        console.log("GA4 Event Sent: click_share_link");
+      if (typeof gtag === 'function') {
+        gtag('event', 'share_action', {
+          'method': 'copy_link'
+        });
+        console.log("GA4 Event Sent: share_action", { method: 'copy_link' });
       } else {
-        console.warn("GA4 gtag not available for click_share_link event");
+        console.warn("GA4 gtag not available for share_action event");
       }
       
-      // Modern clipboard API with fallback
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(url).then(() => {
-          showToast('Link copied! Share it with your friends.');
-        }).catch(err => {
-          // Fallback to old method if modern API fails
+      // Visual feedback: change button to loading state
+      copyBtn.innerHTML = '<span>⏳</span> Copying...';
+      copyBtn.style.opacity = '0.8';
+      copyBtn.style.cursor = 'wait';
+      
+      try {
+        // Modern clipboard API with fallback
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(url);
+        } else {
+          // Use fallback for browsers without clipboard API
           fallbackCopyTextToClipboard(url);
-        });
-      } else {
-        // Use fallback for browsers without clipboard API
-        fallbackCopyTextToClipboard(url);
+        }
+        
+        // Success visual feedback
+        copyBtn.innerHTML = '<span>✅</span> Link Copied! Ready to Roast';
+        copyBtn.style.background = '#1B5E20';
+        copyBtn.style.opacity = '1';
+        copyBtn.style.cursor = 'default';
+        
+        // Show toast notification
+        showToast('Link copied! Paste it in your group chat.');
+        
+        // Reset button after 2 seconds
+        setTimeout(() => {
+          copyBtn.innerHTML = originalHTML;
+          copyBtn.style.background = '';
+          copyBtn.style.opacity = '';
+          copyBtn.style.cursor = '';
+        }, 2000);
+        
+      } catch (err) {
+        // Error handling
+        console.error('Failed to copy:', err);
+        copyBtn.innerHTML = '<span>❌</span> Failed to Copy';
+        copyBtn.style.background = '#d32f2f';
+        
+        setTimeout(() => {
+          copyBtn.innerHTML = originalHTML;
+          copyBtn.style.background = '';
+          copyBtn.style.opacity = '';
+          copyBtn.style.cursor = '';
+        }, 2000);
+        
+        showToast('Failed to copy. Please copy the URL manually: ' + url);
       }
     });
 
@@ -1134,11 +1279,13 @@
 
     document.getElementById('saveBtn').addEventListener('click', () => {
       // GA4 Event: Track save hint click
-      if (typeof gtag !== 'undefined') {
-        gtag('event', 'click_save_hint');
-        console.log("GA4 Event Sent: click_save_hint");
+      if (typeof gtag === 'function') {
+        gtag('event', 'share_action', {
+          'method': 'save_image_hint'
+        });
+        console.log("GA4 Event Sent: share_action", { method: 'save_image_hint' });
       } else {
-        console.warn("GA4 gtag not available for click_save_hint event");
+        console.warn("GA4 gtag not available for share_action event");
       }
       
       saveModal.style.display = 'flex';
@@ -1152,6 +1299,56 @@
     saveModal.addEventListener('click', (e) => {
       if (e.target === saveModal) saveModal.style.display = 'none';
     });
+
+    // Pulse animation for copy button
+    let pulseInterval;
+    function startPulseAnimation() {
+      const copyBtn = document.getElementById('copyBtn');
+      if (!copyBtn) return;
+      
+      // Clear any existing interval
+      if (pulseInterval) clearInterval(pulseInterval);
+      
+      // Start new interval
+      pulseInterval = setInterval(() => {
+        // Only pulse if button is in its original state (not in loading/success/error state)
+        const currentHTML = copyBtn.innerHTML;
+        if (currentHTML.includes('🔗') || currentHTML.includes('Copy & Roast Friends')) {
+          copyBtn.classList.add('btn-pulse');
+          setTimeout(() => {
+            copyBtn.classList.remove('btn-pulse');
+          }, 2000); // Remove after 2 seconds (duration of pulse animation)
+        }
+      }, 3000); // Repeat every 3 seconds
+    }
+
+    function stopPulseAnimation() {
+      if (pulseInterval) {
+        clearInterval(pulseInterval);
+        pulseInterval = null;
+      }
+      const copyBtn = document.getElementById('copyBtn');
+      if (copyBtn) copyBtn.classList.remove('btn-pulse');
+    }
+
+    // Start pulse animation when result screen is shown
+    const originalShowScreen = showScreen;
+    showScreen = function(name) {
+      originalShowScreen(name);
+      if (name === 'result') {
+        // Start pulse animation after a short delay
+        setTimeout(startPulseAnimation, 1000);
+      } else {
+        stopPulseAnimation();
+      }
+    };
+
+    // Also start pulse when result is generated
+    const originalShowResult = showResult;
+    showResult = function() {
+      originalShowResult();
+      setTimeout(startPulseAnimation, 1500);
+    };
   </script>
 </body>
 </html>
